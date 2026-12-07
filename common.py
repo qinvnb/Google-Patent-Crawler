@@ -53,15 +53,20 @@ def atomic_file(destination, mode="w", **options):
             temporary.unlink(missing_ok=True)
 
 
-def read_csv(path, required_fields):
+def read_csv(path, required_fields, aliases=None):
     with path.open(encoding="utf-8-sig", newline="") as stream:
         reader = csv.DictReader(stream)
-        missing = set(required_fields) - set(reader.fieldnames or ())
+        fields = set(reader.fieldnames or ())
+        aliases = aliases or {}
+        source_fields = {field: field if field in fields else aliases.get(field, field) for field in required_fields}
+        missing = {field for field, source in source_fields.items() if source not in fields}
         if missing:
             raise ValueError(f"{path}: missing CSV columns: {', '.join(sorted(missing))}")
         for line, row in enumerate(reader, start=2):
-            if any(row[field] is None for field in required_fields):
+            if any(row[source] is None for source in source_fields.values()):
                 raise ValueError(f"{path}:{line}: incomplete CSV row")
+            for field, source in source_fields.items():
+                row[field] = row[source]
             yield row
 
 

@@ -156,6 +156,17 @@ class DownloadTests(unittest.TestCase):
             destination = base / "downloaded_pdfs" / source.stem / "CN101000001_CN101000001A.pdf"
             self.assertEqual(destination.read_bytes(), PDF)
 
+    def test_download_accepts_chinese_branch_csv_headers(self):
+        with TemporaryDirectory() as temp:
+            base = Path(temp)
+            source = base / "legacy.csv"
+            source.write_text(f"专利号,PDF下载链接\nCN101000001,{PDF_URL}\n", encoding="utf-8-sig")
+            with patch.object(downloader, "open_url", return_value=Response(PDF)) as request:
+                self.assertEqual(downloader.download_batch([source], base, 0, None), 0)
+            request.assert_called_once()
+            destination = base / "downloaded_pdfs" / source.stem / "CN101000001_CN101000001A.pdf"
+            self.assertEqual(destination.read_bytes(), PDF)
+
 
 if __name__ == "__main__":
     unittest.main()

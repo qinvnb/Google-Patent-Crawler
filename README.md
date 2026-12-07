@@ -1,6 +1,6 @@
 # Google-Patent-Crawler
 
-[旧版中文说明](https://github.com/qinvnb/Google-Patent-Crawler/tree/zh-cn)
+[中文说明](readme-zh.md)
 
 Search Google Patents by CPC code, keywords, or publication number. Save monthly search results as CSV files, then download the available patent PDFs. The three scripts use the Python 3.10+ standard library.
 
@@ -20,7 +20,7 @@ For a classification search, run `python create_seeds.py --cpc H01L --start 2024
 
 1. `create_seeds.py` writes `seeds.csv`. Use `--output` to choose a different file.
 2. `crawler.py` reads that file and writes monthly results to `patents/patents_from_<start>_to_<end>.csv`. A month is saved only after its requested pages finish. Repeat the command to skip saved months for the same search and page limit, or pass `--refresh` to search again. A warning indicates when a result set was capped.
-3. `crawler_download_patents_pdfs.py` reads the result CSVs and saves validated PDFs under `downloaded_pdfs/`. Existing valid PDFs are skipped. Failed attempts are written to `logs/download-failures.csv` for the current run. It also accepts the original two-column CSV files.
+3. `crawler_download_patents_pdfs.py` reads the result CSVs and saves validated PDFs under `downloaded_pdfs/`. Existing valid PDFs are skipped. Failed attempts are written to `logs/download-failures.csv` for the current run. The downloader accepts the original two-column CSV files from both the English and Chinese branches.
 
 Both network scripts accept `--output-dir`. Use a separate directory for each search topic if you want to keep results from the same months. To pass a non-default seed file, use `crawler.py --seeds path/to/seeds.csv`.
 

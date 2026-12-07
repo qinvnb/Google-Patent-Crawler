@@ -13,6 +13,7 @@ from urllib.parse import unquote, urlsplit
 from common import PDF_FIELDS, AccessDenied, atomic_file, nonnegative, open_url, patent_url, read_csv, write_csv
 
 FAILURE_FIELDS = (*PDF_FIELDS, "Error")
+LEGACY_CHINESE_FIELDS = {"Patent_number": "专利号", "PDF_download_link": "PDF下载链接"}
 PDF_HOST = "patentimages.storage.googleapis.com"
 SAFE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 
@@ -83,7 +84,7 @@ def download_batch(result_files, output_dir, delay, limit, resolve_missing=False
     try:
         for path in result_files:
             folder = output_dir / "downloaded_pdfs" / path.stem
-            for row in read_csv(path, PDF_FIELDS):
+            for row in read_csv(path, PDF_FIELDS, LEGACY_CHINESE_FIELDS):
                 if attempts == limit:
                     return len(failures)
                 patent, url = (row[field].strip() for field in PDF_FIELDS)
