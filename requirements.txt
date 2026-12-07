@@ -1,10 +1,1 @@
-calendar
-datetime
-pandas
-os
-time
-glob
-asyncio
-pyppeteer
-urllib
-random
+# No third-party packages are required.
